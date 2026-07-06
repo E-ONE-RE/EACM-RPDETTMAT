@@ -1,0 +1,135 @@
+@Metadata.layer: #CORE
+annotate view /EACM/C_RPDETTMAT with
+{
+  @UI.lineItem: [
+    { position: 10, importance: #HIGH, label: 'Societa' }
+  ]
+  @UI.selectionField: [ { position: 10 } ]
+  Bukrs;
+
+  @UI.lineItem: [
+    { position: 20, importance: #HIGH, label: 'Agente' }
+  ]
+  @UI.selectionField: [ { position: 80 } ]
+  Zcdaz;
+
+  @UI.lineItem: [
+    { position: 30, importance: #HIGH, label: 'Ragione sociale' }
+  ]
+  Namea;
+
+  @UI.lineItem: [
+    { position: 40, importance: #HIGH, label: 'Doc. comm.' }
+  ]
+  @UI.selectionField: [ { position: 90 } ]
+  Vbeln;
+
+  @UI.lineItem: [
+    { position: 50, importance: #HIGH, label: 'Data fattura' }
+  ]
+  Fkdat;
+
+  @UI.lineItem: [
+    { position: 60, importance: #HIGH, label: 'Class. provv.' }
+  ]
+  @UI.selectionField: [ { position: 60 } ]
+  Zclpr;
+
+  @UI.lineItem: [
+    { position: 70, importance: #HIGH, label: 'Provvigione' }
+  ]
+  Ziprv;
+
+  @UI.selectionField: [ { position: 20 } ]
+  Zamco;
+
+  @UI.selectionField: [ { position: 30 } ]
+  Zamcf;
+
+  @UI.selectionField: [ { position: 40 } ]
+  Zidfs;
+
+  @UI.selectionField: [ { position: 50 } ]
+  Vkorg;
+
+  @UI.selectionField: [ { position: 70 } ]
+  ZtpagDoc;
+
+  @UI.hidden: true
+  Vbtyp;
+
+  @UI.hidden: true
+  Zdeag;
+
+  @UI.hidden: true
+  Zdest;
+
+  @UI.hidden: true
+  ZstreDoc;
+
+  @UI.hidden: true
+  ZstreDet;
+
+  @UI.hidden: true
+  Zcspv;
+
+  @UI.hidden: true
+  Zpcpr;
+
+  @UI.hidden: true
+  Zwaersp;
+
+  @UI.hidden: true
+  Zkurrfp;
+
+  @UI.hidden: true
+  Zpercsosp;
+
+  @UI.hidden: true
+  Zzwaer;
+
+  @UI.hidden: true
+  Zzinc;
+
+  @UI.hidden: true
+  Kurrf;
+
+  @UI.hidden: true
+  SignMultiplier;
+
+  @UI.hidden: true
+  Zimpp;
+
+  @UI.hidden: true
+  Ziprvs;
+
+  @UI.hidden: true
+  Ziman;
+
+  @UI.hidden: true
+  Zimii;
+
+  @UI.hidden: true
+  Zimiidd;
+
+  @UI.hidden: true
+  Zimpe;
+
+  @UI.hidden: true
+  Zimst;
+
+  @UI.hidden: true
+  Zlord;
+
+  @UI.hidden: true
+  Zimlr;
+
+  @UI.hidden: true
+  Ziprvsf;
+
+  @UI.hidden: true
+  Zimansf;
+
+  @UI.hidden: true
+  Zirecsf;
+}

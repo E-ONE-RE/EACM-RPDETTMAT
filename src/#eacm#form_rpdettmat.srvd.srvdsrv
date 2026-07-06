@@ -1,0 +1,11 @@
+@EndUserText.label: 'RPDETTMAT Form Data Provider'
+@ObjectModel.leadingEntity.name: '/EACM/C_RPDETTMAT_FORM_H'
+define service /EACM/FORM_RPDETTMAT {
+  expose /EACM/C_RPDETTMAT_FORM_H as Header;
+  expose /EACM/C_RPDETTMAT_FORM_G as GeneralTotalByClass;
+  expose /EACM/C_RPDETTMAT_FORM_A as Agent;
+  expose /EACM/C_RPDETTMAT_FORM_T as AgentTotalByClass;
+  expose /EACM/C_RPDETTMAT_FORM_C as Currency;
+  expose /EACM/C_RPDETTMAT_FORM_U as Customer;
+  expose /EACM/C_RPDETTMAT_FORM_I as Item;
+}
