@@ -1,8 +1,8 @@
 {
   "formatVersion": "2",
   "header": {
-    "description": "Stampa per maturante in pdf",
-    "originalLanguage": "it",
+    "description": "Stampa per maturante in PDF",
+    "originalLanguage": "en",
     "abapLanguageVersion": "cloudDevelopment"
   },
   "generalInformation": {
