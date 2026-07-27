@@ -1,21 +1,21 @@
 {
   "formatVersion": "2",
   "header": {
-    "description": "Stampa per maturante in PDF",
+    "description": "Report Provvigioni Maturate e stampa in PDF",
     "originalLanguage": "en",
     "abapLanguageVersion": "cloudDevelopment"
   },
   "generalInformation": {
     "appType": "ui5",
     "catalogId": "SAP_TC_UI5_REPO_UIAD",
-    "targetMappingTitle": "Provvigioni Maturate"
+    "targetMappingTitle": "Report Provvigioni Maturate"
   },
   "ui5AppDetails": {
     "appId": "eacm.rpdettmat"
   },
   "navigation": {
     "targetMappingId": "/EACM/ZPRMAT_UI5R_TM",
-    "semanticObject": "ZEACM_ZPRDETTMAT",
+    "semanticObject": "ZEACM_RPDETTMAT",
     "action": "manage",
     "desktop": true,
     "tablet": true,
@@ -27,7 +27,7 @@
       "tileType": "static",
       "isDefault": true,
       "standard": {
-        "title": "Provvigioni Maturate"
+        "title": "Report Provvigioni Maturate"
       }
     }
   ]

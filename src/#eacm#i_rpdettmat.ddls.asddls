@@ -4,7 +4,7 @@
 
 define root view entity /EACM/I_RPDETTMAT
   as select from /eacm/zprdp as Prdp
-
+      
     inner join /eacm/prdo as Prdo
       on  Prdo.vkorg = Prdp.vkorg
       and Prdo.vtweg = Prdp.vtweg
@@ -14,22 +14,11 @@ define root view entity /EACM/I_RPDETTMAT
       and Prdo.zcdaz = Prdp.zcdaz
       and Prdo.zidag = Prdp.zidag
 
-    left outer join /EACM/I_RPAGENT as LastAgent
-      on LastAgent.zcdaz = Prdp.zcdaz
-
-    left outer join /eacm/zpraa as Agent
-      on  Agent.zcdaz = LastAgent.zcdaz
-      and Agent.erdat = LastAgent.erdat
-      and Agent.zstre <> 'A'
-      and Agent.zstre <> 'S'
-
-    left outer join /eacm/zpr02 as AgentType
-      on AgentType.ztpag = Agent.ztpag
+    join /EACM/I_SDTYPESIGN as Sign
+      on Sign.vbtyp = Prdo.vbtyp
       
-
-
-    left outer join /eacm/zpr48 as SignRule
-      on SignRule.vbtyp = Prdo.vbtyp
+    left outer join /EACM/I_AGENTDATA as Agent
+      on Agent.zcdaz = Prdp.zcdaz
 
 {
   key Prdp.vkorg             as Vkorg,
@@ -57,7 +46,7 @@ define root view entity /EACM/I_RPDETTMAT
       Agent.name1            as Namea,
       Agent.ztpag            as Ztpag,
       Prdo.ztpag             as ZtpagDoc,
-      AgentType.zdeag        as Zdeag,
+      Agent.Zdeag            as Zdeag,
       cast( '' as abap.char(35) ) as CustomerName,
 
       Prdo.vkgrp             as Vkgrp,
@@ -81,121 +70,69 @@ define root view entity /EACM/I_RPDETTMAT
       Prdp.zinc              as Zzinc,
       Prdo.kurrf             as Kurrf,
 
-      case when SignRule.zsegn = '-1' then -1 else 1 end as SignMultiplier,
+      Sign.segno             as SignMultiplier,
+
+      @Semantics.amount.currencyCode: 'Waerk'
+      cast( ( curr_to_decfloat_amount( Prdo.zimpp ) * Sign.segno )  as abap.dec( 23, 2 ) ) as Zimpp,
 
       @Semantics.amount.currencyCode: 'Waerk'
       cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zimpp ) * -1
-        else curr_to_decfloat_amount( Prdo.zimpp )
-      end as abap.dec( 23, 2 ) ) as Zimpp,
+              when Prdp.ztpcd = 'S'
+                then 0
+              when Prdp.ziman <> 0
+                then ( curr_to_decfloat_amount( Prdp.ziman ) * Sign.segno )
+                else ( curr_to_decfloat_amount( Prdo.zimco ) * Sign.segno )
+            end as abap.dec( 23, 2 ) ) as Zimco,
 
       @Semantics.amount.currencyCode: 'Waerk'
       cast( case
-        when Prdp.ztpcd = 'S'
-          then 0
-        when Prdp.ziman <> 0 and SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.ziman ) * -1
-        when Prdp.ziman <> 0
-          then curr_to_decfloat_amount( Prdp.ziman )
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zimco ) * -1
-        else curr_to_decfloat_amount( Prdo.zimco )
-      end as abap.dec( 23, 2 ) ) as Zimco,
+              when Prdp.ziman <> 0 and Prdo.zstre <> 'C'
+                then 0
+              when Prdp.ziman <> 0
+                then ( curr_to_decfloat_amount( Prdp.ziman ) * Sign.segno )
+                else ( curr_to_decfloat_amount( Prdp.ziprv ) * Sign.segno )
+            end as abap.dec( 23, 2 ) ) as Ziprv,
 
       @Semantics.amount.currencyCode: 'Waerk'
       cast( case
-        when Prdp.ziman <> 0 and Prdo.zstre <> 'C'
-          then 0
-        when Prdp.ziman <> 0 and SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.ziman ) * -1
-        when Prdp.ziman <> 0
-          then curr_to_decfloat_amount( Prdp.ziman )
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.ziprv ) * -1
-        else curr_to_decfloat_amount( Prdp.ziprv )
-      end as abap.dec( 23, 2 ) ) as Ziprv,
+              when Prdp.ztpcd = 'S'
+                then ( curr_to_decfloat_amount( Prdp.ziprv ) * Sign.segno )
+                else 0
+            end as abap.dec( 23, 2 ) ) as Ziprvs,
 
       @Semantics.amount.currencyCode: 'Waerk'
-      cast( case
-        when Prdp.ztpcd = 'S' and SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.ziprv ) * -1
-        when Prdp.ztpcd = 'S'
-          then curr_to_decfloat_amount( Prdp.ziprv )
-        else 0
-      end as abap.dec( 23, 2 ) ) as Ziprvs,
+      cast( ( curr_to_decfloat_amount( Prdp.ziman ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Ziman,
 
       @Semantics.amount.currencyCode: 'Waerk'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.ziman ) * -1
-        else curr_to_decfloat_amount( Prdp.ziman )
-      end as abap.dec( 23, 2 ) ) as Ziman,
+      cast( ( curr_to_decfloat_amount( Prdo.zimii ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Zimii,
 
       @Semantics.amount.currencyCode: 'Waerk'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zimii ) * -1
-        else curr_to_decfloat_amount( Prdo.zimii )
-      end as abap.dec( 23, 2 ) ) as Zimii,
+      cast( ( curr_to_decfloat_amount( Prdo.zimiidd ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Zimiidd,
 
       @Semantics.amount.currencyCode: 'Waerk'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zimiidd ) * -1
-        else curr_to_decfloat_amount( Prdo.zimiidd )
-      end as abap.dec( 23, 2 ) ) as Zimiidd,
-
-      @Semantics.amount.currencyCode: 'Waerk'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zimpe ) * -1
-        else curr_to_decfloat_amount( Prdo.zimpe )
-      end as abap.dec( 23, 2 ) ) as Zimpe,
+      cast( ( curr_to_decfloat_amount( Prdo.zimpe ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Zimpe,
 
       @Semantics.amount.currencyCode: 'Waerk'
       cast( case
         when Prdp.ztpcd = 'S'
           then 0
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zimst ) * -1
-        else curr_to_decfloat_amount( Prdo.zimst )
+        else ( curr_to_decfloat_amount( Prdo.zimst ) * Sign.segno )
       end as abap.dec( 23, 2 ) ) as Zimst,
 
       @Semantics.amount.currencyCode: 'Waerk'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zlord ) * -1
-        else curr_to_decfloat_amount( Prdo.zlord )
-      end as abap.dec( 23, 2 ) ) as Zlord,
+      cast( ( curr_to_decfloat_amount( Prdo.zlord ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Zlord,
 
       @Semantics.amount.currencyCode: 'Zzwaer'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdo.zimlr ) * -1
-        else curr_to_decfloat_amount( Prdo.zimlr )
-      end as abap.dec( 23, 2 ) ) as Zimlr,
+      cast( ( curr_to_decfloat_amount( Prdo.zimlr ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Zimlr,
 
       @Semantics.amount.currencyCode: 'Zwaersp'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.ziprvsf ) * -1
-        else curr_to_decfloat_amount( Prdp.ziprvsf )
-      end as abap.dec( 23, 2 ) ) as Ziprvsf,
+      cast( ( curr_to_decfloat_amount( Prdp.ziprvsf ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Ziprvsf,
 
       @Semantics.amount.currencyCode: 'Zwaersp'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.zimansf ) * -1
-        else curr_to_decfloat_amount( Prdp.zimansf )
-      end as abap.dec( 23, 2 ) ) as Zimansf,
+      cast( ( curr_to_decfloat_amount( Prdp.zimansf ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Zimansf,
 
       @Semantics.amount.currencyCode: 'Zwaersp'
-      cast( case
-        when SignRule.zsegn = '-1'
-          then curr_to_decfloat_amount( Prdp.zirecsf ) * -1
-        else curr_to_decfloat_amount( Prdp.zirecsf )
-      end as abap.dec( 23, 2 ) ) as Zirecsf
+      cast( ( curr_to_decfloat_amount( Prdp.zirecsf ) * Sign.segno ) as abap.dec( 23, 2 ) ) as Zirecsf
 }
-where LastAgent.zcdaz is not null
+where Agent.zcdaz is not null
   and Prdp.zstre <> 'D'

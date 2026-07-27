@@ -270,6 +270,9 @@ ENDCLASS.
 
 CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
   METHOD get_pdf_from_data.
+    CONSTANTS lc_form_name TYPE fpname VALUE '/EACM/FR_RPDETTMAT'.
+    CONSTANTS lc_form_name_d TYPE fpname VALUE '/EACM/FR_RPDETTMAT_D'.
+
     DATA lv_xml_data TYPE xstring.
 
     " Punto di ingresso corrente del rendering PDF:
@@ -293,8 +296,8 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
       iv_xml_data  = lv_xml_data
       iv_form_name = COND #(
         WHEN is_action_input-DetailPrint = abap_true
-        THEN '/EACM/FR_RPDETTMAT_D'
-        ELSE '/EACM/FR_RPDETTMAT' ) ).
+        THEN lc_form_name_d
+        ELSE lc_form_name ) ).
   ENDMETHOD.
 
   METHOD resolve_form_header_keys.
