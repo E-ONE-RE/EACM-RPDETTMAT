@@ -12,11 +12,13 @@ define view entity /EACM/C_RPDETTMAT_FORM_G
 
       cast(
         sum( cast( Detail.Zimco as abap.dec( 23, 2 ) ) )
-        as abap.dec( 23, 2 ) )         as TotalMaturato,
+//        as abap.dec( 23, 2 ) )         as TotalMaturato,
+        as abap.dec( 23, 2 ) )         as TotalProvvigione,
 
       cast(
         sum( cast( Detail.Ziprv as abap.dec( 23, 2 ) ) )
-        as abap.dec( 23, 2 ) )         as TotalProvvigione
+//        as abap.dec( 23, 2 ) )         as TotalProvvigione
+        as abap.dec( 23, 2 ) )         as TotalMaturato
 }
 group by
   Detail.Bukrs,

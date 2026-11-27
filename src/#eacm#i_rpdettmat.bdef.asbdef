@@ -30,6 +30,7 @@ authorization master ( global )
     Ztpag,
     ZtpagDoc,
     Zdeag,
+    CustomerName,
     Vkgrp,
     Vkbur,
     Fkart,

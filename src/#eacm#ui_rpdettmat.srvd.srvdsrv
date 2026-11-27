@@ -1,5 +1,6 @@
 @EndUserText.label: 'RPDETTMAT Service Definition'
 define service /EACM/UI_RPDETTMAT {
-  expose /EACM/C_RPDETTMAT     as CommissionDetail;
-  expose /EACM/R_RPDETTMAT_PDF as PdfDownload;
+  expose /EACM/C_RPDETTMAT      as CommissionDetail;
+  expose /EACM/R_RPDETTMAT_PDF  as PdfDownload;
+  expose /EACM/R_RPDETTMAT_MAIL as MailSender;
 }

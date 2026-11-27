@@ -8,7 +8,7 @@ define root view entity /EACM/C_RPDETTMAT
 
   as projection on /EACM/I_RPDETTMAT
 {
-  key Vkorg,
+  key Vkorg, 
   key Vtweg,
   key Zclpr,
   key Vbeln,
@@ -54,11 +54,13 @@ define root view entity /EACM/C_RPDETTMAT
       Zzinc,
       Kurrf,
       SignMultiplier,
+      @Semantics.amount.currencyCode: 'Waerk'
       Zimpp,
       Zimco,
       Ziprv,
       Ziprvs,
       Ziman,
+      @Semantics.amount.currencyCode: 'Waerk'
       Zimii,
       Zimiidd,
       Zimpe,
@@ -67,5 +69,7 @@ define root view entity /EACM/C_RPDETTMAT
       Zimlr,
       Ziprvsf,
       Zimansf,
-      Zirecsf
+      Zirecsf,
+//      @EndUserText.label: 'Customer name' // add CustomerName 13112026
+      CustomerName  // add CustomerName 13112026
 }

@@ -1,43 +1,43 @@
 @Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Accrued Commission',
+    typeNamePlural: 'Accrued Commissions'
+  }
+}
 annotate view /EACM/C_RPDETTMAT with
 {
-  @UI.lineItem: [
-    { position: 10, importance: #HIGH, label: 'Societa' }
-  ]
+  @UI.facet: [ {
+    id: 'GeneralInfo',
+    label: 'General Information',
+    purpose: #STANDARD,
+    position: 10,
+    type: #IDENTIFICATION_REFERENCE
+  } ]
+
+  @UI.lineItem: [ { position: 10, importance: #HIGH } ] //, label: 'Societa' } ]
   @UI.selectionField: [ { position: 10 } ]
   Bukrs;
 
-  @UI.lineItem: [
-    { position: 20, importance: #HIGH, label: 'Agente' }
-  ]
+  @UI.lineItem: [ { position: 20, importance: #HIGH } ] //, label: 'Agente' } ]
   @UI.selectionField: [ { position: 80 } ]
   Zcdaz;
 
-  @UI.lineItem: [
-    { position: 30, importance: #HIGH, label: 'Ragione sociale' }
-  ]
+  @UI.lineItem: [ { position: 30, importance: #HIGH } ] //, label: 'Ragione sociale' } ]
   Namea;
 
-  @UI.lineItem: [
-    { position: 40, importance: #HIGH, label: 'Doc. comm.' }
-  ]
+  @UI.lineItem: [ { position: 40, importance: #HIGH } ] //, label: 'Doc. comm.' } ]
   @UI.selectionField: [ { position: 90 } ]
   Vbeln;
 
-  @UI.lineItem: [
-    { position: 50, importance: #HIGH, label: 'Data fattura' }
-  ]
+  @UI.lineItem: [ { position: 50, importance: #HIGH } ] //, label: 'Data fattura' } ]
   Fkdat;
 
-  @UI.lineItem: [
-    { position: 60, importance: #HIGH, label: 'Class. provv.' }
-  ]
+  @UI.lineItem: [ { position: 60, importance: #HIGH } ] //, label: 'Class. provv.' } ]
   @UI.selectionField: [ { position: 60 } ]
   Zclpr;
 
-  @UI.lineItem: [
-    { position: 70, importance: #HIGH, label: 'Provvigione' }
-  ]
+  @UI.lineItem: [ { position: 70, importance: #HIGH, label: 'Amount tot.accrued' } ]
   Ziprv;
 
   @UI.selectionField: [ { position: 20 } ]
@@ -67,7 +67,8 @@ annotate view /EACM/C_RPDETTMAT with
   @UI.hidden: true
   ZstreDoc;
 
-  @UI.hidden: true
+  @UI.lineItem: [ { position: 100 } ]
+  @UI.selectionField: [ { position: 100 } ]
   ZstreDet;
 
   @UI.hidden: true
@@ -132,4 +133,9 @@ annotate view /EACM/C_RPDETTMAT with
 
   @UI.hidden: true
   Zirecsf;
+  
+  @UI.lineItem: [                   // add CustomerName 13112026
+  { position: 110, label: 'Customer name.' }
+]
+CustomerName;
 }

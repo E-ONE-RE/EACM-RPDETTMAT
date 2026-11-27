@@ -51,6 +51,7 @@ CLASS /eacm/cl_rpdettmat_data DEFINITION
         DetailPrint           TYPE abap_boolean,
         IncludeBlocked        TYPE abap_boolean,
         IncludeAntMinReceived TYPE abap_boolean,
+        isSendMail            TYPE abap_boolean,
       END OF ty_action_input.
 
     TYPES:
@@ -149,6 +150,7 @@ CLASS /eacm/cl_rpdettmat_data DEFINITION
       RETURNING
         VALUE(rt_detail) TYPE tt_detail.
 
+protected section.
   PRIVATE SECTION.
     CLASS-METHODS apply_antmin_detail
       IMPORTING
@@ -157,7 +159,11 @@ CLASS /eacm/cl_rpdettmat_data DEFINITION
         ct_detail  TYPE tt_detail.
 ENDCLASS.
 
-CLASS /eacm/cl_rpdettmat_data IMPLEMENTATION.
+
+
+CLASS /EACM/CL_RPDETTMAT_DATA IMPLEMENTATION.
+
+
   METHOD get_data.
     CLEAR et_detail.
 
@@ -174,6 +180,7 @@ CLASS /eacm/cl_rpdettmat_data IMPLEMENTATION.
           ct_detail  = et_detail ).
     ENDIF.
   ENDMETHOD.
+
 
   METHOD get_detail.
     DATA lv_include_blocked TYPE c LENGTH 1.
@@ -295,10 +302,10 @@ CLASS /eacm/cl_rpdettmat_data IMPLEMENTATION.
       INTO CORRESPONDING FIELDS OF TABLE @rt_detail.
   ENDMETHOD.
 
+
   METHOD apply_antmin_detail.
     " Gestisce il checkbox 'Ant.A./Min.G. ricevuti'.
     " Non e un filtro puro: il report storico legge altre sorgenti
     " e puo modificare o aggiungere righe al dettaglio gia trovato.
   ENDMETHOD.
 ENDCLASS.
-

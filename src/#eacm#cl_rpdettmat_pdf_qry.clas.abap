@@ -5,9 +5,14 @@ CLASS /eacm/cl_rpdettmat_pdf_qry DEFINITION
 
   PUBLIC SECTION.
     INTERFACES if_rap_query_provider.
+protected section.
 ENDCLASS.
 
-CLASS /eacm/cl_rpdettmat_pdf_qry IMPLEMENTATION.
+
+
+CLASS /EACM/CL_RPDETTMAT_PDF_QRY IMPLEMENTATION.
+
+
   METHOD if_rap_query_provider~select.
     " Mappa veloce del metodo:
     " 1) legge i filtri OData del List Report
@@ -87,7 +92,9 @@ CLASS /eacm/cl_rpdettmat_pdf_qry IMPLEMENTATION.
     " qui il provider li traduce nella request backend e genera il PDF.
     TRY.
         lt_ranges = io_request->get_filter( )->get_as_ranges( ).
-      CATCH cx_rap_query_filter_no_range.
+      CATCH cx_rap_query_filter_no_range INTO DATA(lx_excp).
+        DATA(lv_extx) = lx_excp->get_text( ).
+        DATA(lv_exlt) = lx_excp->get_longtext( ).
         CLEAR lt_ranges.
     ENDTRY.
 
@@ -264,8 +271,17 @@ CLASS /eacm/cl_rpdettmat_pdf_qry IMPLEMENTATION.
         lv_pdf = /eacm/cl_rpdettmat_form=>get_pdf_from_data(
           is_action_input = ls_input
           it_detail       = lt_detail ).
-      CATCH cx_root.
-        CLEAR lv_pdf.
+      CATCH /eacm/cx_exception INTO DATA(lx_catch).
+        DATA(lv_text) = lx_catch->get_text( ).
+        DATA(lv_long) = lx_catch->get_longtext( ).
+        io_response->set_total_number_of_records( -1 ).
+        RETURN.
+      CATCH cx_root INTO DATA(lx_root).
+*       CLEAR lv_pdf.
+        DATA(lv_etxt) = lx_root->get_text( ).
+        DATA(lv_ltxt) = lx_root->get_longtext( ).
+        io_response->set_total_number_of_records( -1 ).
+        RETURN.
     ENDTRY.
 
     IF lv_pdf IS INITIAL.
@@ -341,4 +357,3 @@ CLASS /eacm/cl_rpdettmat_pdf_qry IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 ENDCLASS.
-

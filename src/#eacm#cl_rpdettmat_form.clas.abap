@@ -17,10 +17,12 @@ CLASS /eacm/cl_rpdettmat_form DEFINITION
         it_detail       TYPE /eacm/cl_rpdettmat_data=>tt_detail
       RETURNING VALUE(rv_pdf) TYPE xstring
       RAISING
+        /eacm/cx_exception
         cx_fp_fdp_error
         cx_fp_form_reader
         cx_fp_ads_util.
 
+protected section.
   PRIVATE SECTION.
     " I tipi sotto non descrivono tabelle DB:
     " descrivono la gerarchia finale che Adobe si aspetta nell'XML.
@@ -264,16 +266,24 @@ CLASS /eacm/cl_rpdettmat_form DEFINITION
         iv_form_name TYPE fpname
       RETURNING VALUE(rv_pdf) TYPE xstring
       RAISING
+        /eacm/cx_exception
         cx_fp_form_reader
         cx_fp_ads_util.
 ENDCLASS.
 
-CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
+
+
+CLASS /EACM/CL_RPDETTMAT_FORM IMPLEMENTATION.
+
+
   METHOD get_pdf_from_data.
-    CONSTANTS lc_form_name TYPE fpname VALUE '/EACM/FR_RPDETTMAT'.
-    CONSTANTS lc_form_name_d TYPE fpname VALUE '/EACM/FR_RPDETTMAT_D'.
+    CONSTANTS lc_form_name TYPE fpname VALUE '/EACM/FR_RPDETTMAT'.     " Summary
+    CONSTANTS lc_form_name_d TYPE fpname VALUE '/EACM/FR_RPDETTMAT_D'. " Detail
+    CONSTANTS lc_form_name_a TYPE fpname VALUE '/EACM/FR_RPDETTMAT'.   " Summary x Agent (Mail)
+    CONSTANTS lc_form_name_b TYPE fpname VALUE '/EACM/FR_RPDETTMAT_D'. " Detail x Agent (Mail)
 
     DATA lv_xml_data TYPE xstring.
+    DATA lv_formname TYPE fpname.
 
     " Punto di ingresso corrente del rendering PDF:
     " il query provider PdfDownload passa qui i dati gia filtrati.
@@ -292,13 +302,40 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    rv_pdf = render_pdf_from_xml(
-      iv_xml_data  = lv_xml_data
-      iv_form_name = COND #(
-        WHEN is_action_input-DetailPrint = abap_true
-        THEN lc_form_name_d
-        ELSE lc_form_name ) ).
+    lv_formname = COND #( WHEN is_action_input-isSendMail = abap_false
+          THEN COND #( WHEN is_action_input-DetailPrint = abap_true
+                       THEN lc_form_name_d
+                       ELSE lc_form_name )
+          ELSE COND #( WHEN is_action_input-DetailPrint = abap_true
+                       THEN lc_form_name_b
+                       ELSE lc_form_name_a ) ).
+    CASE sy-langu.
+      WHEN 'I'.
+        lv_formname = lv_formname && '_IT'.
+      WHEN OTHERS.
+    ENDCASE.
+
+    TRY.
+      rv_pdf = render_pdf_from_xml(
+        iv_xml_data  = lv_xml_data
+        iv_form_name = lv_formname ).
+      CATCH /eacm/cx_exception INTO DATA(lx_catch).
+        DATA(lv_text) = lx_catch->get_text( ).
+        DATA(lv_long) = lx_catch->get_longtext( ).
+        CLEAR rv_pdf.
+        RAISE EXCEPTION TYPE /eacm/cx_exception
+              EXPORTING text = lv_text
+                        long = lv_long.
+      CATCH cx_root INTO DATA(lx_root).
+        DATA(lv_etxt) = lx_root->get_text( ).
+        DATA(lv_ltxt) = lx_root->get_longtext( ).
+        RAISE EXCEPTION TYPE /eacm/cx_exception
+              EXPORTING text = lv_etxt
+                        long = lv_ltxt.
+    ENDTRY.
+
   ENDMETHOD.
+
 
   METHOD resolve_form_header_keys.
     " Header "minimo" del PDF:
@@ -307,6 +344,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     ev_zamco = is_action_input-CompetenceMonthFrom.
     ev_zamcf = is_action_input-FacsimileMonthFrom.
   ENDMETHOD.
+
 
   METHOD build_form_header.
     DATA lv_bukrs TYPE bukrs.
@@ -326,6 +364,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     rs_header-competencemonth = lv_zamco.
     rs_header-facsimilemonth = lv_zamcf.
   ENDMETHOD.
+
 
   METHOD complete_header_from_detail.
     DATA lt_zamco TYPE tt_period_value.
@@ -356,6 +395,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
       cs_header-facsimilemonth = build_period_label( lt_zamcf ).
     ENDIF.
   ENDMETHOD.
+
 
   METHOD build_period_label.
     DATA lv_first TYPE string.
@@ -399,6 +439,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     rv_label = |{ lv_first }-{ lv_last }|.
   ENDMETHOD.
 
+
   METHOD period_to_index.
     DATA lv_year TYPE i.
     DATA lv_month TYPE i.
@@ -422,6 +463,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
 
     rv_index = lv_year * 12 + lv_month.
   ENDMETHOD.
+
 
   METHOD build_summary_xml.
     DATA ls_form TYPE ty_summary_form.
@@ -562,6 +604,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 
+
   METHOD build_detail_xml.
     DATA ls_form TYPE ty_detail_form.
 
@@ -700,6 +743,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 
+
   METHOD build_summary_form_model.
     DATA ls_item TYPE ty_summary_item.
     DATA ls_total TYPE ty_summary_total_by_class.
@@ -784,6 +828,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
       CHANGING
         cs_header = rs_form-header ).
   ENDMETHOD.
+
 
   METHOD build_detail_form_model.
     DATA ls_item TYPE ty_detail_form_item.
@@ -870,12 +915,14 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
         cs_header = rs_form-header ).
   ENDMETHOD.
 
+
   METHOD append_xml_element.
     " Helper minimale per non ripetere open/write/close su ogni singolo campo.
     io_writer->open_element( name = iv_name ).
     io_writer->write_value( iv_value ).
     io_writer->close_element( ).
   ENDMETHOD.
+
 
   METHOD append_common_context_xml.
     " Scrive le chiavi di contesto condivise dai nodi del form.
@@ -895,6 +942,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD append_header_xml.
     " Scrive solo i campi comuni della testata.
     append_xml_element( io_writer = io_writer iv_name = 'Bukrs' iv_value = |{ is_header-bukrs }| ).
@@ -903,6 +951,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     append_xml_element( io_writer = io_writer iv_name = 'TotalZimco' iv_value = |{ is_header-totalzimco }| ).
     append_xml_element( io_writer = io_writer iv_name = 'TotalZiprv' iv_value = |{ is_header-totalziprv }| ).
   ENDMETHOD.
+
 
   METHOD append_totals_by_class_xml.
     FIELD-SYMBOLS <total> TYPE ty_summary_total_by_class.
@@ -922,6 +971,7 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     io_writer->close_element( ).
   ENDMETHOD.
 
+
   METHOD format_date_for_pdf.
     DATA lv_date TYPE string.
 
@@ -939,19 +989,29 @@ CLASS /eacm/cl_rpdettmat_form IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD render_pdf_from_xml.
     " ADS riceve XML dati + layout XDP e restituisce il PDF finale.
     DATA(lo_reader) = cl_fp_form_reader=>create_form_reader( iv_form_name ).
     DATA(lv_layout) = lo_reader->get_layout( ).
+    DATA lv_langu TYPE string.
 
-    cl_fp_ads_util=>render_pdf(
-      EXPORTING
-        iv_xml_data   = iv_xml_data
-        iv_xdp_layout = lv_layout
-        iv_locale     = 'it_IT'
-      IMPORTING
-        ev_pdf        = rv_pdf ).
+    lv_langu = COND #( WHEN sy-langu EQ 'I' THEN 'it_IT' ELSE 'en_US' ).
+    TRY.
+      cl_fp_ads_util=>render_pdf(
+        EXPORTING
+          iv_xml_data   = iv_xml_data
+          iv_xdp_layout = lv_layout
+          iv_locale     = lv_langu " 'en_US'
+        IMPORTING
+          ev_pdf        = rv_pdf ).
+      CATCH cx_root INTO DATA(lx_root).
+        DATA(lv_text) = lx_root->get_text( ).
+        DATA(lv_long) = lx_root->get_longtext( ).
+        CLEAR rv_pdf.
+        RAISE EXCEPTION TYPE /eacm/cx_exception
+              EXPORTING text = lv_text
+                        long = lv_long.
+    ENDTRY.
   ENDMETHOD.
-
 ENDCLASS.
-

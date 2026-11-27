@@ -1,14 +1,14 @@
 {
   "formatVersion": "2",
   "header": {
-    "description": "Report Provvigioni Maturate e stampa in PDF",
-    "originalLanguage": "en",
+    "description": "Report provvigioni Maturate",
+    "originalLanguage": "it",
     "abapLanguageVersion": "cloudDevelopment"
   },
   "generalInformation": {
     "appType": "ui5",
     "catalogId": "SAP_TC_UI5_REPO_UIAD",
-    "targetMappingTitle": "Report Provvigioni Maturate"
+    "targetMappingTitle": "Report provvigioni Maturate"
   },
   "ui5AppDetails": {
     "appId": "eacm.rpdettmat"
@@ -27,7 +27,8 @@
       "tileType": "static",
       "isDefault": true,
       "standard": {
-        "title": "Report Provvigioni Maturate"
+        "title": "Report provvigioni Maturate",
+        "subtitle": "Provvigioni Maturate"
       }
     }
   ]

@@ -54,6 +54,7 @@ CLASS lhc_commissiondetail IMPLEMENTATION.
         Ztpag,
         ZtpagDoc,
         Zdeag,
+        CustomerName, "27/11/2026
         Vkgrp,
         Vkbur,
         Fkart,
